@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAIN — Concept B Variations</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; }
+
+  .concept-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; padding: 0 32px; height: 48px;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .concept-nav .label { color: rgba(255,255,255,0.3); margin-right: 20px; font-weight: 500; }
+  .concept-nav a {
+    color: rgba(255,255,255,0.45); text-decoration: none; padding: 14px 12px;
+    transition: color 0.2s; font-weight: 400;
+  }
+  .concept-nav a:hover, .concept-nav a.active { color: #fff; }
+
+  section {
+    width: 100%; height: 100vh; position: relative; overflow: hidden;
+    display: flex; justify-content: center; align-items: center;
+  }
+  section canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+  }
+
+  .overlay {
+    position: relative; z-index: 2; text-align: center;
+    pointer-events: none;
+  }
+  .overlay h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(64px, 10vw, 140px);
+    font-weight: 700; letter-spacing: 0.04em; color: #fff;
+    margin-bottom: 8px;
+  }
+  .overlay .sub {
+    font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(255,255,255,0.35); font-weight: 400;
+  }
+
+  .tag {
+    position: absolute; top: 64px; left: 36px; z-index: 10;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.25); font-weight: 500;
+  }
+  .tag span {
+    display: block; margin-top: 5px; font-size: 9px;
+    color: rgba(255,255,255,0.14); letter-spacing: 0.08em;
+    text-transform: none; font-style: italic;
+  }
+
+  .divider { height: 1px; background: rgba(255,255,255,0.04); }
+
+  /* Variation 3 special overlay */
+  .overlay-bottom {
+    position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+    z-index: 2; text-align: center; pointer-events: none;
+  }
+  .overlay-bottom h1 {
+    font-family: 'Inter', sans-serif; font-size: clamp(48px, 7vw, 100px);
+    font-weight: 200; letter-spacing: 0.2em; color: rgba(255,255,255,0.9);
+  }
+
+  /* Variation 5 warm overlay */
+  .overlay-warm h1 { color: rgba(255,248,235,0.95); }
+  .overlay-warm .sub { color: rgba(255,248,235,0.3); }
+</style>
+</head>
+<body>
+
+<nav class="concept-nav">
+  <span class="label">B Variations</span>
+  <a href="#b1">1. Particle Wheat</a>
+  <a href="#b2">2. Grain to Landscape</a>
+  <a href="#b3">3. Growing Stalks</a>
+  <a href="#b4">4. Wind Type</a>
+  <a href="#b5">5. Golden Noise</a>
+</nav>
+
+<!-- B1: PARTICLE WHEAT FIELD -->
+<section id="b1">
+  <div class="tag">B1 — Particle Wheat Field<span>Swaying stalks as generative particles</span></div>
+  <canvas id="c1"></canvas>
+  <div class="overlay">
+    <h1>GRAIN</h1>
+    <div class="sub">Creative R&D Laboratory</div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- B2: FILM GRAIN TO LANDSCAPE -->
+<section id="b2">
+  <div class="tag">B2 — Film Grain to Landscape<span>Noise self-organizing into horizon</span></div>
+  <canvas id="c2"></canvas>
+  <div class="overlay">
+    <h1>GRAIN</h1>
+    <div class="sub">Creative R&D Laboratory</div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- B3: GROWING STALKS -->
+<section id="b3">
+  <div class="tag">B3 — Growing Stalks from Noise<span>Procedural growth with film grain overlay</span></div>
+  <canvas id="c3"></canvas>
+  <div class="overlay-bottom">
+    <h1>GRAIN</h1>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- B4: WIND THROUGH TYPE -->
+<section id="b4">
+  <div class="tag">B4 — Wind Field Through Type<span>Letterforms made of drifting particles</span></div>
+  <canvas id="c4"></canvas>
+</section>
+<div class="divider"></div>
+
+<!-- B5: GOLDEN NOISE GRADIENT -->
+<section id="b5">
+  <div class="tag">B5 — Golden Noise Gradient<span>Warm amber film stock grain, living texture</span></div>
+  <canvas id="c5"></canvas>
+  <div class="overlay overlay-warm">
+    <h1>GRAIN</h1>
+    <div class="sub">Creative R&D Laboratory</div>
+  </div>
+</section>
+
+<script>
+// ==========================================
+// B1: PARTICLE WHEAT FIELD
+// ==========================================
+(function(){
+  const canvas = document.getElementById('c1');
+  const ctx = canvas.getContext('2d');
+  let w, h, stalks = [], time = 0;
+
+  function resize() {
+    const s = canvas.closest('section');
+    w = canvas.width = s.offsetWidth;
+    h = canvas.height = s.offsetHeight;
+    initStalks();
+  }
+
+  function initStalks() {
+    stalks = [];
+    const count = Math.floor(w / 3.5);
+    for (let i = 0; i < count; i++) {
+      const x = (i / count) * w + (Math.random() - 0.5) * 4;
+      const baseH = 80 + Math.random() * (h * 0.45);
+      const phase = Math.random() * Math.PI * 2;
+      const speed = 0.3 + Math.random() * 0.4;
+      const thickness = 0.8 + Math.random() * 1.0;
+      // Color variation - golden to dark
+      const brightness = 0.25 + Math.random() * 0.35;
+      const gold = Math.random() > 0.3;
+      stalks.push({ x, baseH, phase, speed, thickness, brightness, gold });
+    }
+    // Sort by height for depth
+    stalks.sort((a, b) => a.baseH - b.baseH);
+  }
+
+  function draw() {
+    ctx.fillStyle = '#0a0908';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle ground gradient
+    const grd = ctx.createLinearGradient(0, h, 0, h * 0.6);
+    grd.addColorStop(0, 'rgba(40, 30, 15, 0.3)');
+    grd.addColorStop(1, 'rgba(10, 9, 8, 0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, w, h);
+
+    for (const s of stalks) {
+      const windX = Math.sin(time * s.speed + s.phase) * 25 +
+                    Math.sin(time * 0.7 + s.x * 0.005) * 16;
+      const windStrength = Math.sin(time * 0.3 + s.x * 0.002) * 0.5 + 0.5;
+      const sway = windX * windStrength;
+
+      const baseY = h;
+      const tipY = h - s.baseH;
+      const tipX = s.x + sway;
+      const ctrlY = baseY - s.baseH * 0.6;
+      const ctrlX = s.x + sway * 0.4;
+
+      ctx.beginPath();
+      ctx.moveTo(s.x, baseY);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+
+      let r, g, b;
+      if (s.gold) {
+        r = Math.floor(180 * s.brightness + 40);
+        g = Math.floor(140 * s.brightness + 30);
+        b = Math.floor(60 * s.brightness + 10);
+      } else {
+        r = Math.floor(120 * s.brightness + 20);
+        g = Math.floor(100 * s.brightness + 15);
+        b = Math.floor(50 * s.brightness + 5);
+      }
+
+      ctx.strokeStyle = `rgba(${r},${g},${b},${0.4 + s.brightness * 0.4})`;
+      ctx.lineWidth = s.thickness;
+      ctx.stroke();
+
+      // Seed head at top
+      if (s.baseH > h * 0.25) {
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, s.thickness + 0.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r+30},${g+20},${b+10},${0.3 + s.brightness * 0.3})`;
+        ctx.fill();
+      }
+    }
+
+    // Film grain overlay
+    const imageData = ctx.getImageData(0, 0, w, h);
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 16) {
+      const noise = (Math.random() - 0.5) * 12;
+      data[i] += noise;
+      data[i+1] += noise;
+      data[i+2] += noise;
+    }
+    ctx.putImageData(imageData, 0, 0);
+
+    time += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ==========================================
+// B2: FILM GRAIN THAT ORGANIZES INTO LANDSCAPE
+// ==========================================
+(function(){
+  const canvas = document.getElementById('c2');
+  const ctx = canvas.getContext('2d');
+  let w, h, time = 0, particles = [];
+
+  function resize() {
+    const s = canvas.closest('section');
+    w = canvas.width = s.offsetWidth;
+    h = canvas.height = s.offsetHeight;
+    initParticles();
+  }
+
+  function initParticles() {
+    particles = [];
+    const count = 15000;
+    for (let i = 0; i < count; i++) {
+      const rx = Math.random() * w;
+      const ry = Math.random() * h;
+      // Target position: horizon landscape
+      const horizonY = h * 0.55 + Math.sin(rx * 0.008) * 40 + Math.sin(rx * 0.003) * 60;
+      const isBelow = ry > horizonY;
+      const tx = rx;
+      const ty = isBelow ? ry : horizonY + Math.random() * (h - horizonY);
+      particles.push({
+        x: rx, y: ry,
+        tx: tx, ty: ty,
+        ox: rx, oy: ry,
+        size: 1 + Math.random() * 1.5,
+        brightness: 0.15 + Math.random() * 0.5,
+        isGround: isBelow || Math.random() > 0.6,
+      });
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, w, h);
+
+    // Oscillate between noise and landscape
+    const cycle = (Math.sin(time * 0.3) + 1) / 2; // 0 to 1
+
+    for (const p of particles) {
+      // Lerp between random position and landscape position
+      const x = p.ox + (p.tx - p.ox) * cycle;
+      const y = p.oy + (p.ty - p.oy) * cycle;
+
+      // Add jitter (more when scattered, less when formed)
+      const jitter = (1 - cycle) * 3;
+      const fx = x + (Math.random() - 0.5) * jitter;
+      const fy = y + (Math.random() - 0.5) * jitter;
+
+      let alpha = p.brightness;
+      if (p.isGround && cycle > 0.5) {
+        // Ground particles get warmer as they organize
+        const warmth = (cycle - 0.5) * 2;
+        const r = Math.floor(140 * warmth + 80 * (1 - warmth));
+        const g = Math.floor(110 * warmth + 80 * (1 - warmth));
+        const b = Math.floor(50 * warmth + 80 * (1 - warmth));
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+      } else {
+        const v = Math.floor(120 + p.brightness * 80);
+        ctx.fillStyle = `rgba(${v},${v},${v},${alpha * 0.7})`;
+      }
+
+      ctx.fillRect(fx, fy, p.size, p.size);
+    }
+
+    // Sky glow when landscape forms
+    if (cycle > 0.4) {
+      const glow = (cycle - 0.4) / 0.6;
+      const skyGrd = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+      skyGrd.addColorStop(0, `rgba(20, 18, 30, ${glow * 0.15})`);
+      skyGrd.addColorStop(0.7, `rgba(60, 40, 25, ${glow * 0.08})`);
+      skyGrd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = skyGrd;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    time += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ==========================================
+// B3: GROWING STALKS FROM NOISE
+// ==========================================
+(function(){
+  const canvas = document.getElementById('c3');
+  const ctx = canvas.getContext('2d');
+  let w, h, branches = [], time = 0, spawnTimer = 0;
+
+  function resize() {
+    const s = canvas.closest('section');
+    w = canvas.width = s.offsetWidth;
+    h = canvas.height = s.offsetHeight;
+    branches = [];
+  }
+
+  class Branch {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.startX = x;
+      this.angle = -Math.PI/2 + (Math.random() - 0.5) * 0.3;
+      this.speed = 1.5 + Math.random() * 2.0;
+      this.thickness = 1 + Math.random() * 1.5;
+      this.life = 150 + Math.random() * 200;
+      this.age = 0;
+      this.segments = [{x: this.x, y: this.y}];
+      this.maxH = 100 + Math.random() * (h * 0.6);
+      this.sway = Math.random() * Math.PI * 2;
+      this.gold = Math.random();
+    }
+
+    update() {
+      if (this.age >= this.life) return;
+      this.age++;
+
+      const growth = Math.min(this.age / 40, 1);
+      const wind = Math.sin(time * 0.5 + this.sway) * 0.02;
+      this.angle += wind + (Math.random() - 0.5) * 0.04;
+
+      // Tend upward
+      this.angle = this.angle * 0.98 + (-Math.PI/2) * 0.02;
+
+      this.x += Math.cos(this.angle) * this.speed * growth;
+      this.y += Math.sin(this.angle) * this.speed * growth;
+      this.segments.push({x: this.x, y: this.y});
+
+      // Limit height
+      if (this.startX + 0 - this.y > this.maxH) this.age = this.life;
+    }
+
+    draw() {
+      if (this.segments.length < 2) return;
+      const fade = Math.min(this.age / 20, 1);
+
+      for (let i = 1; i < this.segments.length; i++) {
+        const t = i / this.segments.length;
+        const r = Math.floor(100 + this.gold * 80);
+        const g = Math.floor(80 + this.gold * 60);
+        const b = Math.floor(30 + this.gold * 20);
+        const alpha = fade * (0.15 + t * 0.35) * (1 - t * 0.3);
+
+        ctx.beginPath();
+        ctx.moveTo(this.segments[i-1].x, this.segments[i-1].y);
+        ctx.lineTo(this.segments[i].x, this.segments[i].y);
+        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
+        ctx.lineWidth = this.thickness * (1 - t * 0.6);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function draw() {
+    // Slow fade instead of clear
+    ctx.fillStyle = 'rgba(8, 7, 6, 0.02)';
+    ctx.fillRect(0, 0, w, h);
+
+    // Spawn new branches — faster, multiple per frame
+    spawnTimer++;
+    if (spawnTimer > 1 && branches.length < 500) {
+      spawnTimer = 0;
+      for (let i = 0; i < 3; i++) {
+        const x = Math.random() * w;
+        branches.push(new Branch(x, h + 5));
+      }
+    }
+
+    for (const b of branches) {
+      b.update();
+      b.draw();
+    }
+
+    // Remove dead branches occasionally
+    if (branches.length > 350) {
+      branches = branches.filter(b => b.age < b.life);
+    }
+
+    // Film grain overlay
+    if (Math.random() > 0.7) {
+      for (let i = 0; i < 500; i++) {
+        const gx = Math.random() * w;
+        const gy = Math.random() * h;
+        const v = Math.random() * 40;
+        ctx.fillStyle = `rgba(${v},${v},${v},0.15)`;
+        ctx.fillRect(gx, gy, 1, 1);
+      }
+    }
+
+    time += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  ctx.fillStyle = '#080706';
+  ctx.fillRect(0, 0, w, h);
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ==========================================
+// B4: WIND FIELD THROUGH TYPE
+// ==========================================
+(function(){
+  const canvas = document.getElementById('c4');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [], time = 0, textMask = null;
+
+  function resize() {
+    const s = canvas.closest('section');
+    w = canvas.width = s.offsetWidth;
+    h = canvas.height = s.offsetHeight;
+    createTextMask();
+    initParticles();
+  }
+
+  function createTextMask() {
+    const offscreen = document.createElement('canvas');
+    offscreen.width = w;
+    offscreen.height = h;
+    const octx = offscreen.getContext('2d');
+
+    const fontSize = Math.min(w * 0.22, 200);
+    octx.font = `700 ${fontSize}px Inter, sans-serif`;
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillStyle = '#fff';
+    octx.fillText('GRAIN', w/2, h/2);
+
+    textMask = octx.getImageData(0, 0, w, h).data;
+  }
+
+  function isInText(x, y) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    if (ix < 0 || ix >= w || iy < 0 || iy >= h) return false;
+    const idx = (iy * w + ix) * 4;
+    return textMask[idx + 3] > 128;
+  }
+
+  function initParticles() {
+    particles = [];
+    // Seed 60% of particles inside/near the text so GRAIN is visible immediately
+    for (let i = 0; i < 10000; i++) {
+      let x, y;
+      if (i < 6000 && textMask) {
+        // Place inside text area with some scatter
+        let attempts = 0;
+        do {
+          x = w * 0.2 + Math.random() * w * 0.6;
+          y = h * 0.3 + Math.random() * h * 0.4;
+          attempts++;
+        } while (!isInText(x, y) && attempts < 20);
+        // Add slight scatter so it feels organic, not stamped
+        x += (Math.random() - 0.5) * 8;
+        y += (Math.random() - 0.5) * 8;
+      } else {
+        x = Math.random() * w;
+        y = Math.random() * h;
+      }
+      particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        life: 150 + Math.random() * 400,
+        age: Math.floor(Math.random() * 50),
+        size: 0.8 + Math.random() * 1.2
+      });
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = 'rgba(8, 8, 10, 0.06)';
+    ctx.fillRect(0, 0, w, h);
+
+    for (const p of particles) {
+      // Wind field
+      const angle = Math.sin(p.x * 0.004 + time * 0.3) * Math.cos(p.y * 0.003 + time * 0.2) * Math.PI;
+      const inText = isInText(p.x, p.y);
+
+      // Particles slow down and cluster inside the text
+      const speed = inText ? 0.3 : 1.5;
+      const drag = inText ? 0.85 : 0.95;
+
+      // Stronger attraction toward text center
+      if (!inText) {
+        const dx = w/2 - p.x;
+        const dy = h/2 - p.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 500) {
+          p.vx += dx * 0.0001;
+          p.vy += dy * 0.0001;
+        }
+      }
+
+      p.vx += Math.cos(angle) * speed * 0.1;
+      p.vy += Math.sin(angle) * speed * 0.1;
+      p.vx *= drag;
+      p.vy *= drag;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.age++;
+
+      if (p.age > p.life || p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) {
+        // Respawn from edges
+        if (Math.random() > 0.5) {
+          p.x = Math.random() > 0.5 ? -5 : w + 5;
+          p.y = Math.random() * h;
+        } else {
+          p.x = Math.random() * w;
+          p.y = Math.random() > 0.5 ? -5 : h + 5;
+        }
+        p.vx = 0; p.vy = 0;
+        p.age = 0;
+        p.life = 100 + Math.random() * 300;
+      }
+
+      const fadeIn = Math.min(p.age / 20, 1);
+      const fadeOut = Math.max(0, 1 - (p.age - p.life + 30) / 30);
+      let alpha = fadeIn * fadeOut;
+
+      if (inText) {
+        // Brighter, warmer inside text
+        const r = 200 + Math.floor(Math.random() * 55);
+        const g = 170 + Math.floor(Math.random() * 40);
+        const b = 100 + Math.floor(Math.random() * 30);
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha * 0.6})`;
+      } else {
+        const v = 80 + Math.floor(Math.random() * 40);
+        ctx.fillStyle = `rgba(${v},${v},${v},${alpha * 0.25})`;
+      }
+
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+
+    time += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  ctx.fillStyle = '#08080a';
+  ctx.fillRect(0, 0, w, h);
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ==========================================
+// B5: GOLDEN NOISE GRADIENT
+// ==========================================
+(function(){
+  const canvas = document.getElementById('c5');
+  const ctx = canvas.getContext('2d');
+  let w, h, time = 0;
+
+  function resize() {
+    const s = canvas.closest('section');
+    w = canvas.width = s.offsetWidth;
+    h = canvas.height = s.offsetHeight;
+  }
+
+  function draw() {
+    // Base gradient - warm amber to dark
+    const grd = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.5, w * 0.7);
+    grd.addColorStop(0, '#3d2e18');
+    grd.addColorStop(0.4, '#1f1810');
+    grd.addColorStop(0.7, '#120e08');
+    grd.addColorStop(1, '#080604');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, w, h);
+
+    // Second shifting gradient for life
+    const shift = Math.sin(time * 0.2) * 0.1;
+    const grd2 = ctx.createRadialGradient(
+      w * (0.4 + shift), h * 0.4, 0,
+      w * 0.5, h * 0.5, w * 0.5
+    );
+    grd2.addColorStop(0, 'rgba(80, 55, 20, 0.15)');
+    grd2.addColorStop(0.5, 'rgba(40, 25, 10, 0.1)');
+    grd2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grd2;
+    ctx.fillRect(0, 0, w, h);
+
+    // Multi-scale film grain
+    const imageData = ctx.getImageData(0, 0, w, h);
+    const data = imageData.data;
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x += 2) {
+        const idx = (y * w + x) * 4;
+
+        // Existing pixel brightness
+        const lum = (data[idx] + data[idx+1] + data[idx+2]) / 3;
+
+        // More grain in darker areas (like real film)
+        const grainScale = 1.5 - (lum / 255) * 0.8;
+
+        // Fine grain
+        const fineNoise = (Math.random() - 0.5) * 18 * grainScale;
+        // Coarse grain (clusters)
+        const coarseNoise = (Math.random() - 0.5) * 8 *
+          (Math.sin(x * 0.1 + time * 2) * Math.cos(y * 0.1 - time * 1.5) > 0.3 ? 2 : 0.5);
+
+        const noise = fineNoise + coarseNoise;
+
+        // Apply with warm tint
+        data[idx] = Math.max(0, Math.min(255, data[idx] + noise * 1.1));
+        data[idx+1] = Math.max(0, Math.min(255, data[idx+1] + noise * 0.95));
+        data[idx+2] = Math.max(0, Math.min(255, data[idx+2] + noise * 0.7));
+      }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+
+    // Subtle light leak
+    const leakX = w * (0.7 + Math.sin(time * 0.1) * 0.15);
+    const leakGrd = ctx.createRadialGradient(leakX, 0, 0, leakX, 0, h * 0.6);
+    leakGrd.addColorStop(0, `rgba(120, 80, 30, ${0.03 + Math.sin(time * 0.3) * 0.015})`);
+    leakGrd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = leakGrd;
+    ctx.fillRect(0, 0, w, h);
+
+    time += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+})();
+
+// ---- Nav highlight ----
+(function(){
+  const links = document.querySelectorAll('.concept-nav a');
+  const sections = document.querySelectorAll('section');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current));
+  });
+})();
+</script>
+</body>
+</html>
